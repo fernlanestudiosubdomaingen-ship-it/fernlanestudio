@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fernlane Studio – Book an appointment</title>
+<meta name="claude:search" content="A mobile-first appointment booking app for a grooming studio. Pick a service, choose a date and time, add a tip, then pay with crypto (USDT, USDC, BTC, ETH) using a QR code and wallet address. Slate and emerald design with rounded cards. Similar to a salon or barber booking flow.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f3f6f6;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--em:#047857;--on-em:#fff;--soft:#d9f3e8;
+--hd:"Bricolage Grotesque","Trebuchet MS",sans-serif;--tx:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#131c2e;--ink:#e8eef5;--mute:#94a3b8;--line:#25324a;--em:#10b981;--on-em:#04281f;--soft:#0d3b30}}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#131c2e;--ink:#e8eef5;--mute:#94a3b8;--line:#25324a;--em:#10b981;--on-em:#04281f;--soft:#0d3b30}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--tx);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+#app{max-width:480px;margin:0 auto;padding:0 18px 150px;min-height:100vh}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:14px 0 10px}
+.top{display:flex;align-items:center;gap:10px;min-height:40px}
+.back{width:40px;height:40px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:18px}
+.back[hidden]{display:none}
+.brand{font:700 20px var(--hd);letter-spacing:-.02em;flex:1}
+.brand small{display:block;font:400 12px var(--tx);color:var(--mute);letter-spacing:0}
+.prog{display:flex;gap:6px;margin-top:10px}
+.prog i{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.prog i.on{background:var(--em)}
+h1{font:700 28px/1.1 var(--hd);letter-spacing:-.03em;margin:14px 0 4px}
+.sub{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.svc{display:flex;flex-direction:column;min-height:136px;text-align:left;position:relative;border-radius:26px;border:2px solid var(--line);background:var(--card);padding:16px;transition:border-color .15s,background .15s}
+.svc .price{align-self:flex-end;margin-top:auto;background:var(--bg);border-radius:12px;padding:6px 12px;font-size:16px}
+.svc.sel .price{background:var(--card)}
+.svc.sel::after{content:"✓";position:absolute;top:-8px;right:-4px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:15px}
+.svc.sel{border-color:var(--em);background:var(--soft)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.svc b{font:600 17px var(--hd)}
+.price{font:700 18px var(--hd)}
+.meta{color:var(--mute);font-size:14px;margin-top:4px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .25s}
+.bar.show{transform:none}
+.bar .in{max-width:480px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.bar .tot{font:700 20px var(--hd);min-width:78px}
+.bar .tot small{display:block;font:400 12px var(--tx);color:var(--mute)}
+.btn{flex:1;min-height:52px;border-radius:16px;background:var(--em);color:var(--on-em);font-weight:600;font-size:16px;padding:0 18px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.dates{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:0 -18px;padding-left:18px;padding-right:18px;scrollbar-width:none}
+.dates::-webkit-scrollbar{display:none}
+.dt{flex:0 0 62px;border-radius:18px;border:1px solid var(--line);background:var(--card);padding:10px 0;text-align:center}
+.dt span{display:block;font-size:12px;color:var(--mute)}
+.dt b{font:700 20px var(--hd)}
+.dt.sel{background:var(--em);border-color:var(--em);color:var(--on-em)}
+.dt.sel span{color:inherit;opacity:.85}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slot{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:500}
+.slot.sel{background:var(--em);color:var(--on-em);border-color:var(--em)}
+.slot:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.sec{font:600 15px var(--hd);margin:20px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:500}
+.chip.sel{background:var(--em);color:var(--on-em);border-color:var(--em)}
+.cust{margin-top:10px;display:flex;align-items:center;gap:8px}
+.cust input,.cust span{font:inherit}
+.cust input{width:120px;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}
+.line{display:flex;justify-content:space-between;padding:7px 0;color:var(--mute)}
+.line.t{color:var(--ink);font:700 19px var(--hd);border-top:1px dashed var(--line);margin-top:6px;padding-top:12px}
+.coins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.coin{border-radius:18px;border:2px solid var(--line);background:var(--card);padding:12px;text-align:left}
+.coin.sel{border-color:var(--em);background:var(--soft)}
+.coin b{font:700 17px var(--hd)}
+.coin small{display:block;color:var(--mute)}
+.qrbox{display:flex;justify-content:center;margin:6px 0 14px}
+#qr{background:#fff;padding:10px;border-radius:16px;border:1px solid var(--line);line-height:0}
+.field{border-radius:14px;background:var(--bg);border:1px solid var(--line);padding:10px 12px;display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.field code{flex:1;word-break:break-all;font:500 13px/1.35 ui-monospace,Menlo,monospace}
+.field .l{font-size:12px;color:var(--mute);display:block;margin-bottom:2px;font-family:var(--tx)}
+.cp{min-height:38px;padding:0 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:14px}
+.note{font-size:13px;color:var(--mute)}
+.fl{display:block;font-size:13px;color:var(--mute);margin-bottom:12px}
+.fl input{display:block;width:100%;margin-top:4px;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:16px var(--tx)}
+.ok{width:72px;height:72px;border-radius:50%;background:var(--soft);display:grid;place-items:center;margin:30px auto 8px;font-size:34px}
+.center{text-align:center}
+.ov{position:fixed;inset:0;background:rgba(2,6,23,.55);z-index:9;opacity:0;pointer-events:none;transition:opacity .25s}
+.ov.show{opacity:1;pointer-events:auto}
+.dr{position:fixed;left:0;right:0;bottom:0;z-index:10;transform:translateY(105%);transition:transform .3s;background:#0f172a;color:#f1f5f9;border-radius:28px 28px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.dr.show{transform:none}
+.dr .in{max-width:480px;margin:0 auto}
+.grab{width:42px;height:5px;border-radius:5px;background:#334155;margin:0 auto 16px}
+.dr h2{font:700 22px var(--hd);margin:0 0 14px}
+.dr .it{background:#1e293b;border-radius:18px;padding:14px;margin-bottom:10px}
+.dr .mt{color:#94a3b8;font-size:14px}
+.spec{display:flex;align-items:center;gap:12px}
+.av{width:42px;height:42px;border-radius:50%;background:#10b981;color:#04281f;display:grid;place-items:center;font:700 15px var(--hd)}
+.tg{width:52px;height:30px;border-radius:30px;background:#475569;position:relative;transition:background .2s;flex:none}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.tg[aria-checked="true"]{background:#10b981}
+.tg[aria-checked="true"]::after{transform:translateX(22px)}
+.dr .btn{width:100%;margin-top:6px;background:#10b981;color:#04281f}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.2s;z-index:20;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div class="top"><button class="back" id="back" aria-label="Go back">←</button><div class="brand">Fernlane Studio<small>Grooming &amp; barbering</small></div></div><div class="prog" id="prog"></div></header>
+<main id="main"></main>
+</div>
+<div class="bar" id="bar"><div class="in" id="barin"></div></div>
+<div class="ov" id="ov"></div>
+<div class="dr" id="dr" role="dialog" aria-label="Order summary"><div class="in" id="drin"></div></div>
+<form name="booking" data-netlify="true" hidden><input name="name"><input name="email"><input name="ref"><input name="service"><input name="when"><input name="total"><input name="amount"><input name="network"></form>
+<div class="toast" id="toast"></div>
+<script>
+const CONFIG={specialist:{name:"Marcus Hale",role:"Senior barber"},
+email:{service:"YOUR_SERVICE_ID",template:"YOUR_TEMPLATE_ID",key:"YOUR_PUBLIC_KEY"},
+coins:[
+{id:"usdt",n:"USDT",net:"TRC20 (Tron)",rate:1,dec:2,addr:"TBmv4Md1k8MLWphaAZ5ZqHXJ5beVHwr4m4",qr:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAFyAQAAAADw032FAAAEA0lEQVR42u2bTY7qSBCEv8RIRpqFfQNzE3Mzu29mblIsZ2ekGclIxjGLqjL0A7pBo9f4SeUVmMBCmWRG5E+ZeOFakdA/iUZdfNVIaqsR6gGoRqglGk0RkGnFjPYvRmAAesAhOmb0dPtL1sDm6d89Ju/8T/Q6eOcRupAkTcDZ5DKxL0065D5i96X/T0h9svdb0ddvemB7D302sw2AybYg6Wy2BXWnTC3Awcx2z/ySXfLOYtCNO6/gNN+Vfe2dUV/H/O21SfZeHvq4hsNfAkxtMcKh0IWqkwVfYMDn0ePLz46R5m51VRvZtdYIlbwv1eNztDRGdjUlXy4cfTQzsxUcc8HZ1OVna8lENXil9GFmZuXNs9ukY5eF3n1WOWtfq3Q9tFuguzxwBbpcfaa2knx1RBaUc3GFSPZ+I3r6vtKVT8QRmUtdLs+uMTU3Ln/gy9e54XfxTmJu8DxaDXaliXIfjlRD8KUkdWQvxeWUIu3n0f3dD0pot+hGVwFy+UTdZ5LLpS6fgpQaoO4ztdUA9T1dlSLt5zXyw87CGooeq46Z4GRNO2CQ6aPsscoJjj5PwzHFzrLR1/VOUEo+RxdS4NxMctjjeudOH0LJ3r8PPTyjkTfTlXdKYu9xArCZizNd1bQD1JKkESkydCWp447nk1L6GbS+/+oKvBquBkJlMwCFD16qUAXJhbro1X9V8s7PZmRpDAVNHyYAtSYaB142Ee/2USO3d1VY0sjvR7tL6pu8m1xsMDlou3h3d9HIXg1HBRXSM+TTfPc+F6cc+16NfEdXefosfMc4fBAycozi++yaYmdR6OawRg5sRyYzM+rewnB2lr+5bFdMn5n7C42c7P0mdH4yOK/iSAf2xdmkf6A6mnVA3UEjF7lYGkySvMMJXQuvtgi9jNRHfrNG/vXa3tNVV15rq8FTbZgJSF2h0Jcqki+XrpG7yK5+OBB9WQSlBLGPXOh6+y1ZcHFdC6RQ3VwEUq3R+7IaoHZAPdo8E5hu6p3VL4WPG5XqnaVp5O1t10J9qGnnrYouDPRCR5IQ24ld/4iMLJcrzHfwRWyjEep53peLWlcZ+Z5Gdsne7+9AXW9PgHdhW42hIRyV0pdx2Sd7/zFcPEa0X4cKC8dUEvtSNu+Ww9lazpbsvSR0/7gDddlkJI+HBjLNSxdyAEXam1k+ej4nAI0Ds9LUcjZf0R7NbJtJOqyfjfmwQZfsvQD05lHX4tNueS6r/zWpl+9HdafMT/Z0NPZlsvdb0U9sMrbFp0lOFqTURW3Fk1tpSvsH1MWZ5qZT405G/feKDwtf25eE4cBp/cr5nSFl5Hejy8eRtll9OlWA977XyDoZh42sUdQ3+Zi0zzvRq++i2NIZ94RO6MWh/wNNX/CWYEr16AAAAABJRU5ErkJggg=="},
+{id:"usdc",n:"USDC",net:"BNB Smart Chain",rate:1,dec:2,addr:"0x13cD8855Cd4cf99AadA4Ad5bdfBcAeDbAfFab451",qr:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAFyAQAAAADw032FAAAEB0lEQVR42u1bUY7qOBCsTiIlf+YG4SbmZgknW3MTc4PwZyST2g87IczATNgNqydt+2eAlAKqjru6yz1CvLEKKFrRiv7T0CBDftXRtR41GYVkb0kPADLm6y1Z/Pp9hfL9K981SRKds5zZJ52lN0MdyxEkSf+C78Vq9Pn+QHQiAKKjA1CTY37XesOAcgQB2BXRUb7fQ1t6E+7vPC7SlFEZ/DB6XIc+iT1Lc6uEgqOI7JXBT6El/RmAGLGssisA6J8rybR3yN5mHed6JdHorEJfRUQEAM72bEIZhTlY5tLcKkAkb43fK6XxrV9S/L+zT652CgA9Ds+Ve14O7fQSScdNAMoFQp/vDSolkhyTcHOAifUIEOhcSwagJEDS2+98Dwgxpsi7+X4AAO9X7R2Nzn292g2hJAn2sB6GATLeN0kok26oNryDXvUM9j9kNreIDiAkYEmPOmDqOdrHa5qrNspVoYxCkHSPl9q0G0Zg0g1lcDt0v77nFgKdsz713HKvamvGFEIHzVWbKXecKL0T3lv6dqgZy6wNr7MPle830cV69FUqGSGS43ERKSDC4wEw4VoBEIoclO+N0SlZNdX8gc86zodchVktAJNq4OQWtpxzlVN/cEPlTn0FLL3hgxjkDoT90o8dlcH/Mjr5hbO+HbJdnvqKAXXMdazTumojvkM9OeSW5FBHyIiuB1qPOtW4U1VbANkxvPsngLyoyZTvbXaDkGSfLBFgfv4X7iwWJ6mFMviv0NXLNiM8QZeMgAiAs7Sp6xP2wHl/vR88WXrlexv0VSqA6ZG/7ABQIHRoOVybkqRI7seLr35WUAb/STVTvJGrpsrVofUmLLTam+RApZkEVe6NtCFOnLbkgNRFzKcT5XRyMbnl87n3/qfbeuV7yzp28pyydw509GZAnYLROfzsQDlgp3y/h06cVcvcj/i96mWUdJaRzCtJJ9uu9cgHe5N3rnxvgK7DrR4BYX/K6UeIYw972psBNykA4HR4qtwPZopOqH0iVzGWzOrsUafdgM5Z3zLUsRyhyr1pzz23Bg5tPpxLK9VNSRvU8fsYev7smbrWUzCOHf3FhDICIj1Oe3M2qR9f/0t0evnnVX0tPpuqetKBO/m6dzqH5JZHyYUuTMpVzF4WdepjC3SeCATQ8ry7VqCI9LAeqFNX9/Le2nNvPs/2bcbvlscH07pVk1/rLw3AdPEke+V7W7Slv+xQkzdBJyKHdrg2ZUzTsnzi+A3LOtYrg59VktMBuDaBBYgOfzkY4lbJCOAkrX93+k35fo2Wb56Smyvdrz33PCMIw1COKVfdZ3KoE1Nbou+z5cBlh1uZZmvdeZ/nA3HsgfN+rXL3yvd6dDN9dlggJgZF/9NZ0YpWtKL/EPTfy6Uqqd4xigcAAAAASUVORK5CYII="},
+{id:"btc",n:"BTC",net:"Bitcoin",rate:97000,dec:8,addr:"bc1pjwa0pnru8ylwx2rap6fk8amcwnvp2kyp9xrar965rhgrrjlku6zs836p8x",qr:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAFyAQAAAADw032FAAAFhElEQVR42u1bS47jNhB9ZQqggVnQN6BukBMEdA6Sq7SouUkukqFvkLlAQO+SHb0YQMbQfFlQcru77f5gOoMZy14YjVaBkorFqvdelYV4w2eBm/XN+mZ9s34fa5D0AICOWSeAHAxDV/8FTdIXAICQvLD2lMHym56k+R/f8n2fxL+4NkkGAHtL3zc6bdeAJkNfDtJuCEWSc43B1UM/yllrirSAaMatlwxYQu1WcAU6AQD2Iv677/wP4cHThyz3bxnOWsuwF+cPzX6FjafZioh8sRGbq81s8uLWHpY7s2n7r43ZroH9ykZpvmC3vrB2fnL+C5BmWkmEjNWFzlMzwTGrhA0Ldo4E9FhAFq88Y/PzoIisobKOQMF+BXycrurNusdBROSZrHnkB8tr9qBcxifTJ+tkPaAZXcUqXdEk/b3FlUbVCzVt/fx5q76DDSCZLKGGesEwQMjoSDKhu2IPfjNGJhSjI9RgIgCdUP0VpgSprjwGL1nH16y1ANBzL+1WAMCSrH7ETtZd3q+ATvayQr+43qhqXoWRT898WNxfIEkhSS9Zj6FWI9HSF5gIMGuGTmYTg5hIFQA1wJEFsB7VMwUmWgKw9Gd8EiuWXp/UnRY44rwXmO5VVdcBhh6KcdIAoMjofPVdgWZEd/RgM4bk6uIzRPh56SfMmgEFgGUBTHTMmgxdVlVe0Q9rw/LCnd/GRq9EbRkzW4KjkNEGZhgGZs3oPDl+p3MK1GoiwX7uil9fDjZupBxkBcjo4r20VVjZkA3gZqtAPcHIZ6w76m3rPNQAOGYA+KiYbE8ZACeyXwL9fGrDI+v2+bccWYZhODK2AXAeMBGQATZ05GDmhE8Wj313Ng8Ok5JXWUayFeFFSIaJjmSyoZOaB/MoycwI4Xk5vjT9nUqn3HWA8wDMWYQH+IeVdpgpd/VFJUMCJgHCmt8UGe6ECQCZ4B5w19VjdzWneWI5R/afbOgkj70IwPVZJ0tCJzhf1GDCz9Uh+4561dRjtCQUGVDUYKJjholu7C6SgwnujAfbi3dZX0MMpjfkQSYAE/ufdChLzwG2avDumhWob2dHBYDzhwa7tpdGJzifYTZCWQIbStbsZYYYOT4XicsntbirMASKyYa7ipcLTEV9M9SRH6e78DhW02ktrnkQUzzW+msDimYEqoNfgfCuiP3/Lf+MUfZhDXbkGr8X/TX+imYBEwD11wf6jmTVCqYbmoiqgnZVKwBgA6AGU3tCc8LIZLT+TpHRsYyS52ADOIxbZOJDfNJWzWSNgoQ1R7jXTPeP77/zPzbCk2wiujp5wqzTqOShq+odVHqITwY8my+XD/HJcgYxyAw4zwwTuwLN6HxlsEIy3HfL5t1j9M/EYFGMNfnTj1yjsgxyqPJocv41Hpwj012gynOWng12QgCwLM3eRvQUGwEcxPYsM0N4zYt27dGuw7D75Y9PPCz/tQK1W9rNn8BOXFgQ240/LAArizKX+ZMLGh6P36unWsGI8HQCaiXxiskGyGCmhuUcZy3SWAdrBhx5PwAkPjrFzMBnD5Vgfd8AW8F4fgF8XgAwnBFPO5mBqjkNMpjgmFWyAUUlS3RHDa85d7f2mAYaAL67dg3vggIFdOMothpMdH3GOBY1ilL17yvr77wjwqtALmvGyl0nDY8cqoaH13Un5qvEAzZ0tTaUcQ5P14Nd56Eu9jLmhJFflg6kYGfjooDYrPMHYPOJ2K1c4EJvBYLZ4ZOHKIUvxmBRg6nj29F5xTRpeF7yLQZPxLlz1vcz8W1f1LBzPbk0ERAmoDvoYffsb1X4k0XVW5+7rtpfyPn3tbiowcQRI4997qISak/oVb2MK+mQLXCcUJE6X7dYLlsAWLatR7MEfrvfKrn9YvhmfbO+Wd+sb9bfZP0fs8wdIGp0RnQAAAAASUVORK5CYII="},
+{id:"eth",n:"ETH",net:"Ethereum",rate:3400,dec:6,addr:"0x13cD8855Cd4cf99AadA4Ad5bdfBcAeDbAfFab451",qr:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAFyAQAAAADw032FAAAEB0lEQVR42u1bUY7qOBCsTiIlf+YG4SbmZgknW3MTc4PwZyST2g87IczATNgNqydt+2eAlAKqjru6yz1CvLEKKFrRiv7T0CBDftXRtR41GYVkb0kPADLm6y1Z/Pp9hfL9K981SRKds5zZJ52lN0MdyxEkSf+C78Vq9Pn+QHQiAKKjA1CTY37XesOAcgQB2BXRUb7fQ1t6E+7vPC7SlFEZ/DB6XIc+iT1Lc6uEgqOI7JXBT6El/RmAGLGssisA6J8rybR3yN5mHed6JdHorEJfRUQEAM72bEIZhTlY5tLcKkAkb43fK6XxrV9S/L+zT652CgA9Ds+Ve14O7fQSScdNAMoFQp/vDSolkhyTcHOAifUIEOhcSwagJEDS2+98Dwgxpsi7+X4AAO9X7R2Nzn292g2hJAn2sB6GATLeN0kok26oNryDXvUM9j9kNreIDiAkYEmPOmDqOdrHa5qrNspVoYxCkHSPl9q0G0Zg0g1lcDt0v77nFgKdsz713HKvamvGFEIHzVWbKXecKL0T3lv6dqgZy6wNr7MPle830cV69FUqGSGS43ERKSDC4wEw4VoBEIoclO+N0SlZNdX8gc86zodchVktAJNq4OQWtpxzlVN/cEPlTn0FLL3hgxjkDoT90o8dlcH/Mjr5hbO+HbJdnvqKAXXMdazTumojvkM9OeSW5FBHyIiuB1qPOtW4U1VbANkxvPsngLyoyZTvbXaDkGSfLBFgfv4X7iwWJ6mFMviv0NXLNiM8QZeMgAiAs7Sp6xP2wHl/vR88WXrlexv0VSqA6ZG/7ABQIHRoOVybkqRI7seLr35WUAb/STVTvJGrpsrVofUmLLTam+RApZkEVe6NtCFOnLbkgNRFzKcT5XRyMbnl87n3/qfbeuV7yzp28pyydw509GZAnYLROfzsQDlgp3y/h06cVcvcj/i96mWUdJaRzCtJJ9uu9cgHe5N3rnxvgK7DrR4BYX/K6UeIYw972psBNykA4HR4qtwPZopOqH0iVzGWzOrsUafdgM5Z3zLUsRyhyr1pzz23Bg5tPpxLK9VNSRvU8fsYev7smbrWUzCOHf3FhDICIj1Oe3M2qR9f/0t0evnnVX0tPpuqetKBO/m6dzqH5JZHyYUuTMpVzF4WdepjC3SeCATQ8ry7VqCI9LAeqFNX9/Le2nNvPs/2bcbvlscH07pVk1/rLw3AdPEke+V7W7Slv+xQkzdBJyKHdrg2ZUzTsnzi+A3LOtYrg59VktMBuDaBBYgOfzkY4lbJCOAkrX93+k35fo2Wb56Smyvdrz33PCMIw1COKVfdZ3KoE1Nbou+z5cBlh1uZZmvdeZ/nA3HsgfN+rXL3yvd6dDN9dlggJgZF/9NZ0YpWtKL/EPTfy6Uqqd4xigcAAAAASUVORK5CYII="}]};
+const SERVICES=[
+{id:1,n:"Haircut",d:60,p:125},
+{id:2,n:"Haircut & Beard",d:90,p:150},
+{id:3,n:"V.I.P Service",d:120,p:350}];
+const TIPS=[["None",0],["15%",15],["20%",20],["25%",25],["Custom","c"]];
+const STEPS=["services","time","checkout","crypto"];
+const s={step:"services",svc:null,guest:false,di:0,time:null,tip:0,custom:"",coin:null,ref:"",name:"",email:"",mail:""};
+const $=id=>document.getElementById(id);
+const money=n=>"$"+n.toFixed(2);
+const dur=m=>(m>=60?Math.floor(m/60)+"h":"")+(m%60?(m>=60?" ":"")+m%60+"m":"");
+const valid=()=>s.name.trim().length>1&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email.trim());
+const sub=()=>s.svc?s.svc.p*(s.guest?2:1):0;
+const tipAmt=()=>s.tip==="c"?Math.max(0,parseFloat(s.custom)||0):sub()*s.tip/100;
+const total=()=>sub()+tipAmt();
+const days=Array.from({length:14},(_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);return d});
+const wd=d=>d.toLocaleDateString("en-US",{weekday:"short"});
+const fmtT=m=>{const h=Math.floor(m/60),mm=m%60;return (h%12||12)+":"+String(mm).padStart(2,"0")+" "+(h<12?"AM":"PM")};
+function slots(){const now=new Date(),isToday=s.di===0,nm=now.getHours()*60+now.getMinutes()+60;
+return Array.from({length:18},(_,i)=>{const m=540+30*i;const busy=(s.di*7+i*13)%5===0||(i*3+s.di)%7===0;return{m,off:busy||(isToday&&m<nm)}})}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1600)}
+async function copy(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove()}toast("Copied")}
+function coinAmt(c){return (total()/c.rate).toFixed(c.dec)}
+function go(st){s.step=st;window.scrollTo(0,0);render()}
+function openDr(v){$("dr").classList.toggle("show",v);$("ov").classList.toggle("show",v)}
+function drawer(){const v=s.svc;if(!v)return;
+$("drin").innerHTML=`<div class="grab"></div><h2>Your order</h2>
+<div class="it"><div class="row"><b>${v.n}</b><b>${money(v.p)}</b></div><div class="mt">${dur(v.d)}</div></div>
+<div class="it spec"><div class="av">MH</div><div><b>${CONFIG.specialist.name}</b><div class="mt">${CONFIG.specialist.role}</div></div></div>
+<div class="it row" style="align-items:center"><div><b>Add guest</b><div class="mt">Book the same service for a friend (+${money(v.p)})</div></div><button class="tg" role="switch" aria-checked="${s.guest}" aria-label="Add guest" onclick="s.guest=!s.guest;drawer();render()"></button></div>
+<div class="row" style="padding:6px 4px 10px"><span class="mt">Subtotal</span><b>${money(sub())}</b></div>
+<button class="btn" onclick="openDr(false);go('time')">Choose a time</button>`}
+function render(){
+const keep=$("dates")?$("dates").scrollLeft:0;
+const i=STEPS.indexOf(s.step);
+$("prog").innerHTML=i<0?"":STEPS.map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("");
+$("back").hidden=i<=0;
+let h="",bar=null;
+if(s.step==="services"){
+h=`<h1>Choose a service</h1><p class="sub">Pick one to see your order.</p><div class="sg">`+SERVICES.map(v=>`<button class="svc ${s.svc&&s.svc.id===v.id?"sel":""}" onclick="pick(${v.id})"><b>${v.n}</b><div class="meta">${dur(v.d)}</div><span class="price">${money(v.p)}</span></button>`).join("")+`</div>`;
+if(s.svc)bar=[`<div class="tot">${money(s.svc.p)}<small>${dur(s.svc.d)}</small></div>`,`<button class="btn" onclick="drawer();openDr(true)">View Order</button>`]}
+else if(s.step==="time"){
+const sl=slots();
+h=`<h1>Pick a time</h1><p class="sub">${s.svc.n} with ${CONFIG.specialist.name}</p><div class="dates" id="dates">`+days.map((d,k)=>`<button class="dt ${k===s.di?"sel":""}" onclick="s.di=${k};s.time=null;render()"><span>${k===0?"Today":wd(d)}</span><b>${d.getDate()}</b><span>${d.toLocaleDateString("en-US",{month:"short"})}</span></button>`).join("")+`</div><div class="slots">`+sl.map(x=>`<button class="slot ${s.time===x.m?"sel":""}" ${x.off?"disabled":""} onclick="s.time=${x.m};render()">${fmtT(x.m)}</button>`).join("")+`</div>`;
+bar=[`<div class="tot">${s.time!==null?fmtT(s.time):"–"}<small>${days[s.di].toLocaleDateString("en-US",{month:"short",day:"numeric"})}</small></div>`,`<button class="btn" ${s.time===null?"disabled":""} onclick="go('checkout')">Go to checkout</button>`]}
+else if(s.step==="checkout"){
+h=`<h1>Add a tip</h1><p class="sub">Thank ${CONFIG.specialist.name.split(" ")[0]} for the great work. Tips are optional.</p>
+<div class="chips">`+TIPS.map(([l,v])=>`<button class="chip ${s.tip===v?"sel":""}" onclick="s.tip=${typeof v==="string"?`'${v}'`:v};render()">${l}</button>`).join("")+`</div>`+(s.tip==="c"?`<div class="cust"><span>$</span><input id="ci" inputmode="decimal" placeholder="0.00" value="${s.custom}" aria-label="Custom tip in dollars" oninput="s.custom=this.value;upd()"></div>`:"")+`
+<div class="sec">Your details</div><div class="card"><label class="fl">Full name<input id="nm" autocomplete="name" value="${s.name}" oninput="s.name=this.value;upd()"></label><label class="fl" style="margin:0">Email for your confirmation<input id="em" type="email" inputmode="email" autocomplete="email" value="${s.email}" oninput="s.email=this.value;upd()"></label></div><div class="sec">Booking summary</div><div class="card" id="sum"></div>`;
+bar=[`<div class="tot" id="bt"></div>`,`<button class="btn" id="cb" disabled onclick="go('crypto')">Continue to payment</button>`]}
+else if(s.step==="crypto"){
+const c=CONFIG.coins.find(x=>x.id===s.coin);
+h=`<h1>Pay with crypto</h1><p class="sub">Choose a coin, then send the exact amount.</p><div class="coins">`+CONFIG.coins.map(x=>`<button class="coin ${s.coin===x.id?"sel":""}" onclick="s.coin='${x.id}';render()"><b>${x.n}</b><small>${x.net}</small></button>`).join("")+`</div>`+(c?`<div class="card" style="margin-top:14px"><div class="qrbox"><div id="qr"><img src="${c.qr}" width="210" height="216" alt="QR code for the ${c.n} wallet address"></div></div>
+<div class="field"><div style="flex:1"><span class="l">Amount due</span><code>${coinAmt(c)} ${c.n}</code></div><button class="cp" onclick="copy('${coinAmt(c)}')">Copy</button></div>
+<div class="field"><div style="flex:1"><span class="l">${c.n} address (${c.net})</span><code>${c.addr}</code></div><button class="cp" onclick="copy('${c.addr}')">Copy</button></div>
+<p class="note">Send only ${c.n} on the ${c.net} network. Other coins or networks will be lost. Order total ${money(total())}.</p></div>`:"");
+bar=[`<div class="tot">${money(total())}<small>${c?coinAmt(c)+" "+c.n:"Select a coin"}</small></div>`,`<button class="btn" ${c?"":"disabled"} onclick="paid()">I have made this payment</button>`]}
+else if(s.step==="pending"){
+const c=CONFIG.coins.find(x=>x.id===s.coin);
+h=`<div class="center"><div class="ok">⏳</div><h1>Booking pending verification</h1><p class="sub">We are waiting for your ${c.n} payment to confirm on the network. This usually takes a few minutes. We will confirm your booking as soon as it clears.</p><p class="note">${{sending:"Sending your confirmation email…",sent:"A confirmation was sent to "+s.email+". Check your spam folder if you do not see it.",fail:"We could not send your confirmation email. Please keep this reference and screenshot this page.",off:"Confirmation email is not set up yet."}[s.mail]||""}</p></div>
+<div class="card"><div class="line"><span>Reference</span><b style="color:var(--ink)">${s.ref}</b></div><div class="line"><span>Service</span><span style="color:var(--ink)">${s.svc.n}${s.guest?" × 2":""}</span></div><div class="line"><span>When</span><span style="color:var(--ink)">${days[s.di].toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}, ${fmtT(s.time)}</span></div><div class="line"><span>Specialist</span><span style="color:var(--ink)">${CONFIG.specialist.name}</span></div><div class="line t"><span>Paid</span><span>${coinAmt(c)} ${c.n}</span></div></div>`;
+bar=[`<div></div>`,`<button class="btn" onclick="reset()">Book another visit</button>`]}
+$("main").innerHTML=h;
+$("bar").classList.toggle("show",!!bar);
+if(bar)$("barin").innerHTML=bar.join("");
+if($("dates"))$("dates").scrollLeft=keep;
+if(s.step==="checkout")upd();
+}
+function upd(){const e=$("sum");if(!e)return;
+e.innerHTML=`<div class="line"><span>${s.svc.n}${s.guest?" × 2":""}</span><span>${money(sub())}</span></div><div class="line"><span>Tip</span><span>${money(tipAmt())}</span></div><div class="line t"><span>Total</span><span>${money(total())}</span></div>`;
+$("bt").innerHTML=`${money(total())}<small>Total</small>`;const cb=$("cb");if(cb)cb.disabled=!valid()}
+function pick(id){s.svc=SERVICES.find(v=>v.id===id);render()}
+async function paid(){s.ref="FL-"+Math.random().toString(36).slice(2,8).toUpperCase();s.mail="sending";go("pending");
+const c=CONFIG.coins.find(x=>x.id===s.coin),E=CONFIG.email;
+const when=days[s.di].toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})+" at "+fmtT(s.time);
+try{fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({"form-name":"booking",name:s.name.trim(),email:s.email.trim(),ref:s.ref,service:s.svc.n+(s.guest?" x 2":""),when,total:money(total()),amount:coinAmt(c)+" "+c.n,network:c.net}).toString()}).catch(()=>{})}catch(e){}
+if(E.key.startsWith("YOUR_")){s.mail="off";render();return}
+try{const r=await fetch("https://api.emailjs.com/api/v1.0/email/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({service_id:E.service,template_id:E.template,user_id:E.key,template_params:{to_email:s.email.trim(),to_name:s.name.trim(),ref:s.ref,service:s.svc.n+(s.guest?" x 2":""),specialist:CONFIG.specialist.name,when:days[s.di].toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})+" at "+fmtT(s.time),total:money(total()),amount:coinAmt(c)+" "+c.n,network:c.net,address:c.addr}})});s.mail=r.ok?"sent":"fail"}catch(e){s.mail="fail"}
+if(s.step==="pending")render()}
+function reset(){Object.assign(s,{svc:null,guest:false,di:0,time:null,tip:0,custom:"",coin:null,ref:"",name:"",email:"",mail:""});go("services")}
+$("back").onclick=()=>{const i=STEPS.indexOf(s.step);if(i>0)go(STEPS[i-1])};
+$("ov").onclick=()=>openDr(false);
+render();
+</script>
+</body>
+</html>
